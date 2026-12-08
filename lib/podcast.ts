@@ -29,3 +29,13 @@ export function episodeDescription(episode: typeof episodes[number]) {
   const text = episode.paragraphs[0] || episode.title
   return text.length > 157 ? `${text.slice(0, 154).replace(/\s+\S*$/, '')}…` : text
 }
+
+// Daily feed imports automatically refresh the first three homepage cards.
+const recent = episodes.filter(episode => episode.number !== null).slice().sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, 3)
+export const homepageEpisodes = [...new Map([...recent, ...episodes.filter(episode => curated.some(item => item.url === episode.url))].map(episode => [episode.id, episode])).values()]
+  .map(episode => ({
+    id: episode.id, number: episode.number, name: episode.name, image: episode.image,
+    path: episode.path, role: episode.role, category: episode.category,
+    topic: episode.topic || episodeDescription(episode), duration: episode.duration,
+    isLatest: episode.id === recent[0]?.id,
+  }))

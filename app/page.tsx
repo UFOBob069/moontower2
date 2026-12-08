@@ -5,6 +5,7 @@ import { Headphones, Mic2, Play, Radio, Star } from 'lucide-react'
 import EpisodeExplorer from './components/EpisodeExplorer'
 import { getLatestEpisode } from '@/lib/latest-episode'
 import { displayDate, episodeMinutes } from '@/lib/podcast-shared'
+import { homepageEpisodes } from '@/lib/podcast'
 
 export const revalidate = 86400
 
@@ -16,6 +17,7 @@ export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 export default async function Home() {
   const latest = await getLatestEpisode()
+  const latestPublished = homepageEpisodes[0]
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="site-header"><div className="shell nav-inner">
@@ -23,12 +25,19 @@ export default async function Home() {
       <nav aria-label="Main navigation"><a href="#conversations">Conversations</a><Link href="/episodes">Episodes</Link><a href="#about">The people</a><a className="nav-cta" href="#be-a-guest">Be a guest</a></nav>
     </div></header>
     <main id="main">
+      <Link href={latestPublished.path} className="latest-release" aria-label={`Latest episode ${latestPublished.number}: ${latestPublished.name}`}>
+        <span className="shell latest-release-inner">
+          <Image src={latestPublished.image} alt="" width={64} height={64} priority />
+          <span className="latest-release-copy"><span className="eyebrow">Latest episode · {latestPublished.number}</span><strong>{latestPublished.name}</strong></span>
+          <span className="latest-release-cta">Listen now <Play size={16} fill="currentColor" aria-hidden="true" /></span>
+        </span>
+      </Link>
       <section className="hero-section"><div className="shell hero-grid">
         <div className="hero-copy">
           <p className="eyebrow"><span className="short-rule" /> Austin roots. Big conversations.</p>
           <h1>BIG IDEAS.<br />REAL PEOPLE.<br /><span>ALL BUSINESS.</span></h1>
           <p className="hero-description">Behind every business is a story worth hearing. Meet the founders, leaders, and original thinkers building what comes next.</p>
-          <div className="hero-actions"><a href="#conversations" className="button button-dark"><Play size={17} fill="currentColor" aria-hidden="true" /> Find your next listen</a><a href="#be-a-guest" className="text-link">Pull up a chair</a></div>
+          <div className="hero-actions"><Link href={latestPublished.path} className="button button-dark"><Play size={17} fill="currentColor" aria-hidden="true" /> Listen to the latest episode</Link><a href="#conversations" className="text-link">Explore conversations</a></div>
           <a href={apple} className="hero-rating"><span className="stars" aria-label="5 stars">★★★★★</span><strong>5.0</strong><span>on Apple Podcasts</span></a>
         </div>
         <figure className="hero-photo">
@@ -41,8 +50,8 @@ export default async function Home() {
         <div><strong>190+</strong><span>episodes &amp; counting</span></div><div><strong>2020</strong><span>the conversations began</span></div><div><strong>AUSTIN, TX</strong><span>our home. the world, our curiosity.</span></div>
       </div></section>
       <section id="conversations" className="section shell">
-        <div className="section-heading"><div><p className="eyebrow">The people. The ideas. The real stories.</p><h2>GOOD COMPANY.</h2></div><p>Founders, investors, and leaders with something to say. Get to know a few of the people who have pulled up a chair.</p></div>
-        <EpisodeExplorer />
+        <div className="section-heading"><div><p className="eyebrow">Fresh conversations. Familiar favorites.</p><h2>GOOD COMPANY.</h2></div><p>Start with our newest episodes, then meet more founders, investors, and leaders who have pulled up a chair.</p></div>
+        <EpisodeExplorer episodes={homepageEpisodes} />
         <div className="archive-link"><p>There&apos;s a lot more where that came from.</p><Link className="text-link" href="/episodes">Explore the full episode archive</Link></div>
       </section>
       <section id="listen" className="listen-section"><div className="shell listen-grid">
