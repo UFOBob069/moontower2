@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { EpisodeHeader, EpisodeFooter } from '@/app/components/EpisodeChrome'
 import ShowNotes from '@/app/components/ShowNotes'
-import { episodes, siteUrl, displayDate, episodeDescription, episodeMinutes, isoDuration, appleUrl } from '@/lib/podcast'
+import { episodes, siteUrl, displayDate, episodeDescription, episodeMinutes, isoDuration, appleUrl, episodeLinkLabel } from '@/lib/podcast'
 
 type Props = { params: Promise<{ slug: string }> }
 export const dynamicParams = false
@@ -57,7 +57,7 @@ export default async function EpisodePage({ params }: Props) {
       </div></section>
       <section className="shell section episode-content">
         <article><p className="eyebrow">Inside the conversation</p><h2>{episode.searchTitle}</h2><ShowNotes paragraphs={episode.paragraphs} /></article>
-        <aside className="episode-sidebar"><div className="episode-audio" id="episode-audio"><p className="eyebrow">Moontower Business Podcast</p><h2>TAKE A LISTEN.</h2><p>{episode.label}  · {episode.name}</p><audio controls preload="none" src={episode.audio} aria-label={`Play ${episode.title}`}>Your browser does not support audio playback.</audio><a className="player-fallback" href={episode.url}>Listen to this episode on Spotify</a><a className="player-fallback" href={appleUrl}>Follow the show on Apple Podcasts</a></div>
+        <aside className="episode-sidebar"><div className="episode-audio" id="episode-audio"><p className="eyebrow">Moontower Business Podcast</p><h2>TAKE A LISTEN.</h2><p>{episode.label}  · {episode.name}</p><audio controls preload="none" src={episode.audio} aria-label={`Play ${episode.title}`}>Your browser does not support audio playback.</audio><a className="player-fallback" href={episode.url}>{episodeLinkLabel(episode)}</a><a className="player-fallback" href={appleUrl}>Follow the show on Apple Podcasts</a></div>
         <div className="episode-guest-invite"><h3>Your story could be next.</h3><p>Building something interesting? Tell us about it.</p><Link href="/#be-a-guest" className="text-link">Be a guest on Moontower</Link></div></aside>
       </section>
       <section className="shell related-section"><div className="section-heading"><div><p className="eyebrow">Keep the conversation going</p><h2>MORE GOOD COMPANY.</h2></div><Link href="/episodes" className="text-link">Explore the full archive</Link></div><div className="related-grid">{related.map(item => <Link className="related-episode" href={item.path} key={item.id}><span className="eyebrow">{item.label} · {item.category}</span><h3>{item.name}</h3><p>{item.topic || episodeDescription(item)}</p><span className="text-link">Explore this episode</span></Link>)}</div></section>

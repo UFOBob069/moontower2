@@ -3,6 +3,13 @@ export const appleUrl = 'https://podcasts.apple.com/us/podcast/moontower-busines
 export const spotifyUrl = 'https://open.spotify.com/show/1ffGDEnDolncAj4xA753TA'
 export const contactUrl = 'mailto:hello@moontowerbusiness.com?cc=david.eagan%40gmail.com%2Cmarse.obell%40yahoo.com&subject=Moontower%20Business%20Guest%20Inquiry'
 
+export function episodeLinkLabel(episode: { url: string; audio: string }) {
+  if (episode.url === episode.audio) return 'Open episode audio'
+  const hostname = new URL(episode.url).hostname
+  return hostname === 'anchor.fm' || hostname === 'spotify.com' || hostname.endsWith('.spotify.com')
+    ? 'Listen on Spotify' : 'Listen on podcast platform'
+}
+
 export const editorial: Record<number, { name: string; role: string; topic: string; category: string; slug: string; searchTitle: string }> = {
   191: { name: 'Joe Brayton', role: 'Co-owner · Pickler Universe', topic: 'Building a country club experience around pickleball.', category: 'Building businesses', slug: '191-joe-brayton-pickler-universe', searchTitle: 'Joe Brayton on Building Pickler Universe' },
   190: { name: 'Ingrid Spencer', role: 'Executive Director · AIA Austin', topic: 'The people and ideas shaping Austin’s architecture.', category: 'Austin & culture', slug: '190-ingrid-spencer-aia-austin', searchTitle: 'Ingrid Spencer on AIA Austin and the Homes Tour' },
