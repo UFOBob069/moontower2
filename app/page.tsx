@@ -6,7 +6,7 @@ import EpisodeExplorer from './components/EpisodeExplorer'
 import { getLatestEpisode } from '@/lib/latest-episode'
 import { displayDate, episodeMinutes } from '@/lib/podcast-shared'
 
-export const revalidate = 3600
+export const revalidate = 86400
 
 const apple = 'https://podcasts.apple.com/us/podcast/moontower-business/id1507993317'
 const spotify = 'https://open.spotify.com/show/1ffGDEnDolncAj4xA753TA'
@@ -47,7 +47,7 @@ export default async function Home() {
       </section>
       <section id="listen" className="listen-section"><div className="shell listen-grid">
         <div><p className="eyebrow">The latest conversation</p><h2>PRESS PLAY.<br />GET INTO IT.</h2><div className="platform-links"><a href={spotify}>Spotify</a><a href={apple}>Apple Podcasts</a><a href="https://www.youtube.com/@moontowerbusinesspodcast9156">YouTube</a><a href="https://anchor.fm/s/140e55d8/podcast/rss">RSS</a></div></div>
-        <div className="latest-player"><div className="player-top"><Image src="/images/moontower-logo.jpg" alt="Moontower Business cover artwork" width={90} height={90} /><span className="eyebrow">{latest.number ? `EP. ${latest.number}` : 'LATEST EPISODE'} &nbsp; / &nbsp; {episodeMinutes(latest.duration)} MIN<br /><time dateTime={latest.date}>{displayDate(latest.date)}</time></span></div><h3>{latest.name}</h3>{latest.role && <p className="guest-role">{latest.role}</p>}<p>{latest.description}</p><audio controls preload="none" aria-label={`Listen to ${latest.title}`} src={latest.audio}>Your browser does not support audio playback.</audio><a className="player-fallback" href={latest.notesUrl}>Explore this episode</a><a className="player-fallback" href={latest.url}>Listen on Spotify</a></div>
+        <div className="latest-player"><div className="player-top"><Image src="/images/moontower-logo.jpg" alt="Moontower Business cover artwork" width={90} height={90} /><span className="eyebrow">{latest.number ? `EP. ${latest.number}` : 'LATEST EPISODE'} &nbsp; / &nbsp; {episodeMinutes(latest.duration)} MIN<br /><time dateTime={latest.date}>{displayDate(latest.date)}</time></span></div><h3>{latest.name}</h3>{latest.role && <p className="guest-role">{latest.role}</p>}<p>{latest.description}</p><audio controls preload="none" aria-label={`Listen to ${latest.title}`} src={latest.audio}>Your browser does not support audio playback.</audio><a className="player-fallback" href={latest.notesUrl}>Explore this episode</a><a className="player-fallback" href={latest.url}>{latest.linkLabel}</a></div>
       </div></section>
       <section id="about" className="section shell about-section">
         <div className="section-heading"><div><p className="eyebrow">Independent voices. Shared curiosity.</p><h2>BUSINESS IS PERSONAL.<br />SO IS THIS PODCAST.</h2></div><p>Moontower Business is an Austin business podcast featuring conversations with entrepreneurs, executives, investors, and community leaders. Hosted by Joseph O&apos;Bell, sharing stories since 2020.</p></div>

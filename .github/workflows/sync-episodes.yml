@@ -1,0 +1,90 @@
+name: Sync podcast episodes
+
+on:
+  schedule:
+    - cron: '23 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  statuses: read
+
+concurrency:
+  group: podcast-archive-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Test episode import
+        run: node --test scripts/*.test.mjs
+      - name: Import the official feed
+        run: npm run sync:episodes
+      - name: Check for changes
+        id: changes
+        run: |
+          if git diff --quiet -- data/archive.json; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+            echo 'No episode changes; no build or deployment needed.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Validate production build
+        if: steps.changes.outputs.changed == 'true'
+        run: npm run build
+      - name: Keep the daily schedule active during long publishing gaps
+        if: steps.changes.outputs.changed == 'false'
+        run: |
+          last_commit=$(git log -1 --format=%ct)
+          if [ $(($(date +%s) - last_commit)) -ge 2592000 ]; then
+            date -u +%F > .github/podcast-sync-heartbeat
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add .github/podcast-sync-heartbeat
+            git commit --author='UFOBob069 <194620699+UFOBob069@users.noreply.github.com>' -m 'Keep daily podcast sync active'
+            git push origin HEAD:main
+            echo 'Recorded a keepalive after 30 quiet days; Vercel skips this bookkeeping-only change.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Publish validated archive
+        if: steps.changes.outputs.changed == 'true'
+        id: publish
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/archive.json
+          # Authorized owner attribution allows this commit to deploy on the owner's Vercel Hobby project.
+          git commit --author='UFOBob069 <194620699+UFOBob069@users.noreply.github.com>' -m 'Update podcast archive from the official feed'
+          # Never force-push over a simultaneous code change; a rejected push fails safely.
+          git push origin HEAD:main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Verify Vercel deployment
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SYNC_SHA: ${{ steps.publish.outputs.sha }}
+        run: |
+          for attempt in $(seq 1 60); do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SYNC_SHA/status" --jq '[.statuses[] | select(.context == "Vercel")][0].state // "pending"')
+            if [ "$state" = 'success' ]; then
+              echo "Published the updated episode archive. Commit: $SYNC_SHA" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if [ "$state" = 'failure' ] || [ "$state" = 'error' ]; then
+              echo 'Vercel deployment failed. The previous successful site remains live.' >&2
+              exit 1
+            fi
+            sleep 10
+          done
+          echo 'Timed out waiting for Vercel. Check the commit deployment status.' >&2
+          exit 1
